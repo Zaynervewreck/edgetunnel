@@ -131,6 +131,33 @@
 | **TCP_CONCURRENT_DIAL**   | ❌ | `2` | **TCP 并发拨号数**，默认值为`2`；设置后不再根据中国移动网络自动降为单路 |
 | **PROXY_CONCURRENT_DIAL** | ❌ | `1` | **反代并发拨号数**，默认值为`1`；数值越高连接速度越快，但 IP 切换也越频繁 |
 
+### 🔒 HTTPS 上游严格 TLS 校验
+
+HTTPS 上游代理必须使用域名，不能使用 IP 地址。Worker 使用 Cloudflare 原生 TLS 建立连接，并验证：
+
+- 证书链由受信任 CA 签发；
+- 证书有效期；
+- 证书 SAN 与配置的上游域名匹配。
+
+配置格式：
+
+```text
+https://用户名:密码@proxy.example.com:443
+```
+
+部署上游时请注意：
+
+1. 为代理域名添加指向 VPS 的 **DNS only（灰云）** A/AAAA 记录；
+2. 使用 Let's Encrypt 等受信任 CA 签发证书，证书 SAN 必须包含该域名；
+3. 在后台的 `反代` 设置中选择 `HTTPS`，填写 `用户名:密码@proxy.example.com:443`；
+4. 使用 `/admin/check?https=...` 检查上游。IP 地址、自签名证书、过期证书或主机名不匹配都会连接失败。
+
+代码回归测试：
+
+```bash
+node --test tests/strict-https-proxy.test.mjs
+```
+
 ---
 
 ## 🔧 高级实用技巧
